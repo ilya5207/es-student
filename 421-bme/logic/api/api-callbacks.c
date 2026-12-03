@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <inttypes.h>
 
 static platform_bme_bus_t bus = {.address = 0x76};
 
@@ -12,6 +13,8 @@ static bme280_t sensor = {
     .interface = &bus,
     .read = platform_bme_read,
     .log = platform_bme_log,
+    .write = platform_bme_write,
+    .time_us = platform_time_us,
 };
 
 static int hex_digit(char c)
@@ -127,10 +130,33 @@ static void read_regs(const command_t *command)
     puts("");
 }
 
+static void write_reg(const command_t *command)
+{
+    uint8_t reg, value;
+    if (command->argc != 2 || !read_byte(command->argv[0], &reg) || !read_byte(command->argv[1], &value))
+    {
+        puts("BME280_BAD_ARGUMENT");
+        return;
+    }
+    puts(status_name(bme280_write_reg(&sensor, reg, value)));
+}
+
+static void bme_raw(const command_t *command)
+{
+    bme280_raw_t raw;
+    bme280_status_t status = command->argc == 0 ? bme280_measure_raw(&sensor, &raw) : BME280_BAD_ARGUMENT;
+    printf("%s", status_name(status));
+    if (status == BME280_OK)
+    printf(" %" PRIu32 " %" PRIu32 " %u", raw.temperature, raw.pressure, (unsigned)raw.humidity);
+    puts("");
+}
+
 const api_command_t api_commands[] = {
     {"bme_init", "[address]", bme_init},
     {"bme_id", "check chip ID", bme_id},
     {"read_regs", "<register> <count>", read_regs},
+    {"write_reg", "<register> <value>", write_reg},
+    {"bme_raw", "raw T, P, and H", bme_raw},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
