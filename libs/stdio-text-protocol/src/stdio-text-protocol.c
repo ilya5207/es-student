@@ -2,86 +2,121 @@
 #include <stddef.h>
 #include <stdio.h>
 #include "pico/stdlib.h"
-#include "logging/log.h"
+
 
 static char line[STDIO_TEXT_PROTOCOL_LINE_SIZE];
-static uint line_length = 0;
+static uint32_t line_length;
+static bool line_overflow;
 static command_t command;
 
 
 
-void stdio_text_protocol_init(void) {}
+void stdio_text_protocol_init(void) 
+{
+    line_length = 0;
+    line_overflow = false;
+}
 
-const command_t *stdio_text_protocol_handle(void)
+const char *stdio_text_protocol_handle_line(bool *truncated)
 {
     int symbol = getchar_timeout_us(0);
+
     if (symbol == PICO_ERROR_TIMEOUT)
     {
         return NULL;
     }
 
     if (symbol == '\r' || symbol == '\n')
-    {       
-        putchar('\n');
-        line[line_length] = '\0';
+    {
+        if (line_length == 0 && !line_overflow)
+        {
+            return NULL;
+        }
 
+        printf("\n");
+        line[line_length] = '\0';
+        *truncated = line_overflow;
+        line_length = 0;
+        line_overflow = false;
+        return line;
+    }
+
+    if (symbol == 0x08 || symbol == 0x7f)
+    {
         if (line_length > 0)
         {
-            LOG_DBG("got %s\n", line);
-
-            bool got_name = false;
-            command.truncated = false;
-            command.argc = 0;
-            for (uint i = 0; i < line_length; ++i)
-            {
-                if (line[i] == ' ')
-                {
-                    line[i] = '\0';
-                }
-                if ((i > 0 && line[i] != '\0' && line[i - 1] == '\0') || (i == 0 && line[i] != '\0'))
-                {
-                    if (!got_name)
-                    {
-                        command.name = line + i;
-                        got_name = true;
-                        continue;
-                    }
-                    if (command.argc + 1 > STDIO_TEXT_PROTOCOL_MAX_ARGS)
-                    {
-                        command.truncated = true;
-                        line_length = 0;
-                        return &command;
-                    }
-                    command.argv[command.argc] = line + i;
-                    command.argc += 1;
-                }
-            }
-            line_length = 0;
-            return &command;
+            line_length--;
+            line_overflow = false;
+            printf("\b \b");
         }
         return NULL;
     }
 
-    if ((symbol == 0x80 || symbol == 0x7f) && line_length > 0)
+    if (symbol < 0x20 || symbol > 0x7e)
     {
-        line_length -= 1;
-        line[line_length] = '\0';
-        putchar('\b');
-        putchar(' ');
         return NULL;
     }
 
-    if (line_length + 1 < STDIO_TEXT_PROTOCOL_LINE_SIZE)
+    if (line_length < STDIO_TEXT_PROTOCOL_LINE_SIZE - 1)
     {
         line[line_length] = (char)symbol;
-        line_length += 1;
+        line_length++;
         putchar(symbol);
-        return NULL;
     }
     else
     {
-        command.truncated = true;
-        line_length = 0;
-        return &command;
+        line_overflow = true;
     }
+
+    return NULL;
+}
+
+static const command_t *read_command(bool keep_tail)
+{
+    bool overflow;
+    if (stdio_text_protocol_handle_line(&overflow) == NULL)
+    return NULL;
+
+    command = (command_t){.truncated = overflow};
+    char *word = line;
+    while (*word != '\0')
+    {
+        if (*word == ' ')
+        {
+            ++word;
+            continue;
+        }
+        if (command.name == NULL)
+        command.name = word;
+        else if (command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS)
+        command.argv[command.argc++] = word;
+        else
+        {
+            command.truncated = true;
+            break;
+        }
+
+        while (*word != '\0' && *word != ' ')
+        ++word;
+        if (*word == ' ')
+        {
+            *word++ = '\0';
+            if (keep_tail && command.argc == STDIO_TEXT_PROTOCOL_MAX_ARGS)
+            {
+                command.tail = word;
+                break;
+            }
+        }
+    }
+    return command.name == NULL ? NULL : &command;    
+}
+
+const command_t *stdio_text_protocol_handle(void)
+{
+    return read_command(false);
+}
+
+const command_t *stdio_text_protocol_handle_with_tail(void)
+{
+    return read_command(true);
 }
