@@ -1,30 +1,50 @@
 задание: 3.1.2
 проект: 311-adc
 устройство: 2e8a:000a
-серийный номер: 505431654120621C
-порт: COM3
-начало: 2026-10-28T00:03:09
+серийный номер: 50444668885AAA1C
+порт: COM4
+начало: 2026-12-12T20:31:43
    0.000 --> 
-   0.502 --> info
-   0.566 <-- info
-   0.566 <-- name: es-adc
-   0.567 <-- version: 1.0.0
-   0.567 <-- project: 311-adc
-   0.567 <-- repo: https://github.com/ilya5207/es-student
-   0.567 <-- board: pico
-   0.568 <-- serial: 505431654120621C
-   0.568 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   0.568 <-- pico-sdk: 2.3.0
-   1.525 --> get_temp
-   1.590 <-- get_temp
-   1.590 <-- temp: 21.5 C
-   2.552 --> get_temp
-   2.617 <-- get_temp
-   2.618 <-- temp: 22.0 C
-   3.585 --> get_temp
-   3.653 <-- get_temp
-   3.653 <-- temp: 22.5 C
-   4.610 --> get_voltage
-   4.674 <-- get_voltage
-   4.675 <-- voltage: 0.365 V
-итог: отправлено кадров 6, принято строк 17
+   0.506 --> help
+   0.507 <-- help
+   0.507 <-- help             list of commands
+   0.508 <-- info             device passport
+   0.508 <-- uptime           time since reset
+   0.508 <-- pi_start         start pi calculation: pi_start [terms]
+   0.508 <-- pi               pi calculation state or result
+   0.508 <-- profiling        show stopwatches
+   0.508 <-- profiling_reset  reset stopwatches
+   0.508 <-- led_enable       turn LED on
+   0.508 <-- led_disable      turn LED off
+   0.508 <-- led_blink        blink LED
+   0.508 <-- led_period       set blink period: led_period <period_ms>
+   0.508 <-- button           button state and press count
+   0.571 <-- get_voltage      voltage on GP26, ADC input 0
+   0.571 <-- get_temp         chip temperature, degrees Celsius
+   0.572 <-- tm_start         start telemetry: tm_start [<period_ms>]
+   0.572 <-- tm_stop          stop telemetry
+   0.572 <-- charge_on        charge RC circuit on GP22
+   0.572 <-- charge_off       discharge RC circuit
+   1.541 --> info
+   1.604 <-- info
+   1.604 <-- name: es-adc
+   1.604 <-- version: 1.0.0
+   1.605 <-- project: 311-adc
+   1.605 <-- repo: https://github.com/ilya5207/es-student
+   1.605 <-- board: pico
+   1.606 <-- serial: 50444668885AAA1C
+   1.606 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.606 <-- pico-sdk: 2.3.0
+   2.571 --> get_temp
+   2.636 <-- get_temp
+   2.636 <-- temp: 24.3 C
+   3.616 --> get_temp
+   3.682 <-- get_temp
+   3.682 <-- temp: 24.3 C
+   4.657 --> get_temp
+   4.722 <-- get_temp
+   4.722 <-- temp: 24.3 C
+   5.699 --> get_voltage
+   5.764 <-- get_voltage
+   5.765 <-- voltage: 0.545 V
+итог: отправлено кадров 7, принято строк 36
